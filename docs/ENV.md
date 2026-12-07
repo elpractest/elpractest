@@ -44,6 +44,7 @@ This document provides a comprehensive reference of all environment variables ac
 | `RAZORPAY_KEY_ID` | Razorpay Key ID | `""` | `rzp_live_...` | Razorpay Dashboard |
 | `RAZORPAY_KEY_SECRET` | Razorpay Key Secret | `""` | `secret` | Razorpay Dashboard |
 | `RAZORPAY_WEBHOOK_SECRET` | Webhook signature secret | `""` | `whsec_...` | Razorpay Webhooks |
+| `GLITCHTIP_DSN` | GlitchTip DSN (project `practest`, id 19) | `""` (off) | `https://<key>@errors.vinstitution.com/19` | Scrubbed errors only; see `api/app/Support/ErrorReporter.php` |
 | `SUPER_ADMIN_NAME` | Initial Super-Admin Name | `"Super Admin"` | `"Super Admin"` | Seeder (`SuperAdminSeeder`) |
 | `SUPER_ADMIN_EMAIL` | Initial Super-Admin Email | `"thevinstitution@gmail.com"` | `"thevinstitution@gmail.com"` | Permanent Super-Admin lock |
 | `SUPER_ADMIN_PASSWORD` | Initial Super-Admin Pass | `"Password123."` | `"GeneratedSecurePass!"` | Seeder |
@@ -55,6 +56,7 @@ This document provides a comprehensive reference of all environment variables ac
 | Variable | Description | Dev Value | Production Example | Notes |
 |---|---|---|---|---|
 | `VITE_API_URL` | Base API URL | `""` (uses Vite proxy) | `https://api.practest.live` | Leave empty in dev if using Vite proxy |
+| `VITE_GLITCHTIP_DSN` | Same DSN, baked at build (compose build arg) | `""` (off) | same as above | `app/src/lib/errorReporter.js` |
 | `VITE_RECAPTCHA_SITE_KEY` | Google reCAPTCHA v3 Public Site Key | `""` | `6Ld...sitekey` | Loaded dynamically in Register page |
 
 ---
@@ -65,4 +67,5 @@ This document provides a comprehensive reference of all environment variables ac
 |---|---|---|---|---|
 | `PUBLIC_API_URL` | Base API URL for course/contact fetches | `http://localhost:8000` | `https://api.practest.live` | Read at build time for course SSG |
 | `PUBLIC_SPA_URL` | Student App base URL for CTA links | `http://localhost:3000` | `https://app.practest.live` | Link destination for "Login" & "Register" |
+| `PUBLIC_GLITCHTIP_DSN` | Same DSN, baked at build (compose build arg) | `""` (off) | same as above | `web/src/lib/errorReporter.js` |
 | `PUBLIC_GTM_ID` | Google Tag Manager Container ID | `""` | `GTM-XXXXXXX` | Optional static override |

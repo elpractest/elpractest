@@ -7,6 +7,7 @@
     "dev": "node scripts/copy-pdfjs-assets.mjs && vite",
     "build": "node scripts/copy-pdfjs-assets.mjs && vite build",
     "lint": "oxlint",
+    "test": "node --test src/lib/errorReporter.test.mjs",
     "preview": "vite preview",
     "pdfjs:assets": "node scripts/copy-pdfjs-assets.mjs"
   },

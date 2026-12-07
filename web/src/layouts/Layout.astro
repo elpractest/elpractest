@@ -240,6 +240,11 @@ const orgSchema = JSON.stringify({
         }
       })();
     </script>
+    <script>
+      import { initErrorReporter } from '../lib/errorReporter';
+      // Off unless PUBLIC_GLITCHTIP_DSN is set at build time.
+      initErrorReporter(import.meta.env.PUBLIC_GLITCHTIP_DSN);
+    </script>
   </body>
 </html>
 

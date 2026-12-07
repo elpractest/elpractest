@@ -45,6 +45,9 @@ x-api-env: &api-env
   QUEUE_CONNECTION: database
   CACHE_STORE: database
   # ── Feature-gated integrations: pass through if set in Coolify, else inert ──
+  # Error reporting to GlitchTip project "practest"; empty = off.
+  GLITCHTIP_DSN: ${GLITCHTIP_DSN:-}
+  GLITCHTIP_RELEASE: ${GLITCHTIP_RELEASE:-}
   MAIL_MAILER: ${MAIL_MAILER:-log}
   MAIL_SCHEME: ${MAIL_SCHEME:-}
   MAIL_HOST: ${MAIL_HOST:-127.0.0.1}
@@ -160,6 +163,7 @@ services:
         VITE_API_URL: ${VITE_API_URL:-https://api.practest.live}
         VITE_RECAPTCHA_SITE_KEY: ${VITE_RECAPTCHA_SITE_KEY:-}
         VITE_GTM_ID: ${VITE_GTM_ID:-}
+        VITE_GLITCHTIP_DSN: ${VITE_GLITCHTIP_DSN:-}
     restart: unless-stopped
     expose:
       - "80"
@@ -172,6 +176,7 @@ services:
         PUBLIC_API_URL: ${PUBLIC_API_URL:-https://api.practest.live}
         PUBLIC_SPA_URL: ${PUBLIC_SPA_URL:-https://app.practest.live}
         PUBLIC_GTM_ID: ${PUBLIC_GTM_ID:-}
+        PUBLIC_GLITCHTIP_DSN: ${PUBLIC_GLITCHTIP_DSN:-}
     restart: unless-stopped
     expose:
       - "80"

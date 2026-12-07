@@ -141,5 +141,8 @@ return Application::configure(basePath: dirname(__DIR__))
         });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // GlitchTip error reporting (no-op while GLITCHTIP_DSN is empty).
+        $exceptions->report(function (\Throwable $e) {
+            \App\Support\ErrorReporter::capture($e);
+        });
     })->create();
