@@ -72,7 +72,9 @@ class RazorpayService
      */
     public function verifyWebhookSignature(string $rawPayload, string $signature): bool
     {
-        if (empty($signature)) {
+        // An empty secret would let anyone compute a "valid" HMAC, so a
+        // missing secret means no webhook is ever trusted.
+        if (empty($signature) || empty(config('razorpay.webhook_secret'))) {
             return false;
         }
 

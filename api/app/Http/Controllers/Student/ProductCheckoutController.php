@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\Product;
-use App\Models\Setting;
 use App\Services\EntitlementService;
 use App\Services\PaymentEnrollmentService;
 use App\Services\RazorpayService;
@@ -37,17 +36,18 @@ class ProductCheckoutController extends Controller
      */
     public function createOrder(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:products,id'],
-            'coupon_code' => ['nullable', 'string', 'max:64'],
-            'event_id' => ['nullable', 'string', 'max:255'],
-        ]);
-
+        // Checked before validation: with payments off nothing else matters.
         if (!$this->paymentGatewayEnabled()) {
             return response()->json([
                 'message' => 'Online payment is not available right now.',
             ], 403);
         }
+
+        $validated = $request->validate([
+            'product_id' => ['required', 'integer', 'exists:products,id'],
+            'coupon_code' => ['nullable', 'string', 'max:64'],
+            'event_id' => ['nullable', 'string', 'max:255'],
+        ]);
 
         $user = $request->user();
         $product = Product::with('items')->findOrFail($validated['product_id']);
@@ -238,8 +238,6 @@ class ProductCheckoutController extends Controller
 
     private function paymentGatewayEnabled(): bool
     {
-        $setting = Setting::where('key', 'payment_gateway_enabled')->first();
-
-        return $setting ? (bool) $setting->typed_value : false;
+        return \App\Support\PaymentGate::enabled();
     }
 }

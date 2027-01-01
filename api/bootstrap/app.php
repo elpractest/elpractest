@@ -35,7 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Login: 5 attempts/min per IP+email combo
         RateLimiter::for('login', function (Request $request) {
-            $key = $request->ip() . '|' . strtolower($request->input('email', ''));
+            $key = $request->ip() . '|' . strtolower(\App\Support\RateLimitKey::input($request, 'email', ''));
             return Limit::perMinute(5)->by($key)->response(function () {
                 return response()->json([
                     'message' => 'Too many login attempts. Please try again in a minute.',
@@ -54,7 +54,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // OTP send: 3 per 10 minutes per phone number
         RateLimiter::for('otp-send', function (Request $request) {
-            $phone = $request->input('phone', $request->ip());
+            $phone = \App\Support\RateLimitKey::input($request, 'phone', $request->ip());
             return Limit::perMinutes(10, 3)->by($phone)->response(function () {
                 return response()->json([
                     'message' => 'Too many OTP requests. Please wait before trying again.',
@@ -66,7 +66,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // password-reset — without it the endpoint enables mail-bombing a
         // victim's inbox and timing-based user enumeration.
         RateLimiter::for('email-resend', function (Request $request) {
-            $email = strtolower($request->input('email', $request->ip()));
+            $email = strtolower(\App\Support\RateLimitKey::input($request, 'email', $request->ip()));
             return Limit::perHour(3)->by($email)->response(function () {
                 return response()->json([
                     'message' => 'Too many requests. Please try again later.',
@@ -76,7 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Password reset: 3/hour per email
         RateLimiter::for('password-reset', function (Request $request) {
-            $email = strtolower($request->input('email', $request->ip()));
+            $email = strtolower(\App\Support\RateLimitKey::input($request, 'email', $request->ip()));
             return Limit::perHour(3)->by($email)->response(function () {
                 return response()->json([
                     'message' => 'Too many password reset requests. Please try again later.',

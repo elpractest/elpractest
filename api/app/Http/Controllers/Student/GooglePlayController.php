@@ -33,6 +33,12 @@ class GooglePlayController extends Controller
             'purchase_token' => ['required', 'string', 'max:4096'],
         ]);
 
+        if (!\App\Support\PaymentGate::enabled()) {
+            // Online payments are switched off for this business. Checked
+            // first, so no purchase is ever verified or granted while off.
+            return response()->json(['message' => 'In-app purchases are not available.'], 503);
+        }
+
         if (!$this->verifier->isConfigured()) {
             // No service account yet: the store is not live. Honest 503 rather
             // than a fake success — the app shows "not available", not "bought".
