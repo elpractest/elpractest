@@ -9,3 +9,7 @@ Thumbs.db
 # pdf.js vendor assets, copied out of node_modules at build time
 # by app/scripts/copy-pdfjs-assets.mjs — never edited by hand.
 app/public/pdfjs/
+
+# local env backups (never commit)
+*.env.bak*
+.env.bak*

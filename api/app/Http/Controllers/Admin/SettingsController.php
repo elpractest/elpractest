@@ -44,6 +44,18 @@ class SettingsController extends Controller
 
         $updated = [];
 
+        // The server switch (PAYMENTS_ENABLED) outranks this toggle: while it
+        // is off, the payment gateway cannot be switched on from the UI.
+        $paymentKey = \App\Support\PaymentGate::SETTING_KEY;
+        if (array_key_exists($paymentKey, $request->settings)
+            && !\App\Support\PaymentGate::serverAllows()
+            && in_array($request->settings[$paymentKey], [true, 'true', 1, '1'], true)) {
+            return response()->json([
+                'message' => 'Online payments are disabled on this server.',
+                'errors' => [$paymentKey => ['Online payments are disabled on this server.']],
+            ], 422);
+        }
+
         foreach ($request->settings as $key => $value) {
             $setting = Setting::where('key', $key)->first();
 
@@ -90,6 +102,10 @@ class SettingsController extends Controller
         $settings = \App\Models\Setting::whereIn('key', $publicKeys)->get()->mapWithKeys(function ($setting) {
             return [$setting->key => $setting->typed_value];
         });
+
+        // The apps show buy buttons from this flag, so report the real gate
+        // (server switch AND toggle), never the raw toggle alone.
+        $settings = $settings->put(\App\Support\PaymentGate::SETTING_KEY, \App\Support\PaymentGate::enabled());
 
         // The Google OAuth client id is not secret (it ships in every web page's
         // sign-in button); the mobile app needs it as google_sign_in's

@@ -25,6 +25,13 @@ class RazorpayWebhookController extends Controller
 
     public function handle(Request $request): JsonResponse
     {
+        // Online payments are off at the server: accept nothing. (The admin
+        // toggle alone does not stop this, so refunds of past payments can
+        // still land if payments are ever switched on and later paused.)
+        if (!\App\Support\PaymentGate::serverAllows()) {
+            return response()->json(['message' => 'Online payments are disabled.'], 503);
+        }
+
         $rawBody = $request->getContent();
         $signature = $request->header('X-Razorpay-Signature', '');
 

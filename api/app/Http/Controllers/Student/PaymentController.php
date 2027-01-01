@@ -8,7 +8,6 @@ use App\Models\Batch;
 use App\Models\Coupon;
 use App\Models\Enrollment;
 use App\Models\Payment;
-use App\Models\Setting;
 use App\Services\PaymentEnrollmentService;
 use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
@@ -32,17 +31,18 @@ class PaymentController extends Controller
 
     public function createOrder(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'batch_id' => ['required', 'integer', 'exists:batches,id'],
-            'coupon_code' => ['nullable', 'string', 'max:64'],
-            'event_id' => ['nullable', 'string', 'max:255'],
-        ]);
-
+        // Checked before validation: with payments off nothing else matters.
         if (!$this->paymentGatewayEnabled()) {
             return response()->json([
                 'message' => 'Online payment is not available right now.',
             ], 403);
         }
+
+        $validated = $request->validate([
+            'batch_id' => ['required', 'integer', 'exists:batches,id'],
+            'coupon_code' => ['nullable', 'string', 'max:64'],
+            'event_id' => ['nullable', 'string', 'max:255'],
+        ]);
 
         $user = $request->user();
         $batch = Batch::with('course')->findOrFail($validated['batch_id']);
@@ -258,6 +258,6 @@ class PaymentController extends Controller
 
     protected function paymentGatewayEnabled(): bool
     {
-        return optional(Setting::where('key', 'payment_gateway_enabled')->first())->value === 'true';
+        return \App\Support\PaymentGate::enabled();
     }
 }
